@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>七彩的微風！敏捷開發研討會報名系統</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+TC:wght@400;700&display=swap');
+
+        :root {
+            --mermaid-pink: #ffc2d1;
+            --mermaid-blue: #bde0fe;
+            --mermaid-purple: #dec9ff;
+            --ocean-dark: #7400b8;
+            --pearl-white: #ffffff;
+            --ai-sparkle: #70d6ff;
+        }
+
+        body {
+            background: linear-gradient(135deg, #a2d2ff 0%, #ffc2d1 50%, #dec9ff 100%);
+            background-attachment: fixed;
+            font-family: 'Noto Sans TC', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: -5px;
+            z-index: 2;
+        }
+
+        .nav-tab {
+            padding: 10px 25px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 3px solid var(--mermaid-pink);
+            border-bottom: none;
+            border-radius: 20px 20px 0 0;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--ocean-dark);
+            transition: 0.3s;
+        }
+
+        .nav-tab.active {
+            background: white;
+            padding-bottom: 15px;
+            color: #ff4d6d;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 0 40px 40px 40px;
+            border: 5px solid var(--mermaid-pink);
+            box-shadow: 0 0 20px rgba(255, 194, 209, 0.8);
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        header { text-align: center; margin-bottom: 30px; }
+        h1 {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            color: #ff4d6d;
+            font-size: 2.2rem;
+            margin: 0;
+            text-shadow: 3px 3px 0px white;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 2px solid var(--mermaid-blue);
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ff4d6d;
+            margin: 10px 0;
+        }
+
+        .stat-label { color: #7400b8; font-weight: bold; }
+
+        .info-card {
+            background: linear-gradient(to bottom, #fff, var(--mermaid-blue));
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px dashed var(--mermaid-purple);
+            margin-bottom: 20px;
+        }
+
+        .form-group { margin-bottom: 15px; position: relative; }
+        label { display: block; margin-bottom: 5px; color: #5a189a; font-weight: bold; }
+        input, select, textarea {
+            width: 100%; padding: 12px; border: 2px solid var(--mermaid-blue); border-radius: 30px; box-sizing: border-box; outline: none;
+        }
+
+        .btn-submit {
+            width: 100%; padding: 15px; background: linear-gradient(45deg, #ff758f, #ffafcc);
+            color: white; border: none; border-radius: 40px; font-size: 1.2rem; font-weight: bold; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 117, 143, 0.3);
+            transition: 0.3s;
+        }
+
+        /* AI 按鈕樣式 */
+        .ai-btn {
+            background: linear-gradient(45deg, #48cae4, #90e0ef);
+            color: #023e8a;
+            font-size: 0.85rem;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 8px;
+            transition: 0.3s;
+        }
+        .ai-btn:hover { transform: scale(1.05); background: linear-gradient(45deg, #90e0ef, #48cae4); }
+
+        .ai-insight-box {
+            background: #f0faff;
+            border-left: 5px solid var(--ai-sparkle);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #023e8a;
+            display: none;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        footer { text-align: center; margin-top: 30px; font-size: 0.8rem; color: #7400b8; }
+        .loading-shimmer { color: #7400b8; font-style: italic; text-align: center; padding: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('registration')">我要報名</div>
+    <div class="nav-tab" onclick="switchTab('dashboard')">報名現況</div>
+</div>
+
+<div class="container">
+    <header>
+        <h1>敏捷思維導入教學行政</h1>
+    </header>
+
+    <!-- 報名分頁 -->
+    <div id="registration" class="tab-content active">
+        <div class="info-card">
+            <b>📅 日期：</b> 2026年03月02日 | <b>📍 地點：</b> 552會議室
+        </div>
+        <form id="mermaidForm">
+            <div class="form-group">
+                <label>姓名</label>
+                <input type="text" id="userName" placeholder="請輸入姓名" required>
+            </div>
+            <div class="form-group">
+                <label>電子郵件</label>
+                <input type="email" id="userEmail" placeholder="example@mail.com" required>
+            </div>
+            <div class="form-group">
+                <label>職稱</label>
+                <select id="userTitle" required>
+                    <option value="">-- 請選擇 --</option>
+                    <option value="醫師">醫師</option>
+                    <option value="護理師">護理師</option>
+                    <option value="醫事人員">醫事人員</option>
+                    <option value="行政人員">行政人員</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>是否需要點心？</label>
+                <div style="display: flex; gap: 20px; padding: 10px 0;">
+                    <label style="display: flex; align-items: center; gap: 5px; font-weight: normal;"><input type="radio" name="food" value="是" checked style="width: auto;"> 是</label>
+                    <label style="display: flex; align-items: center; gap: 5px; font-weight: normal;"><input type="radio" name="food" value="否" style="width: auto;"> 否</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>會前提問</label>
+                <textarea id="userQuestion" style="height: 80px; border-radius: 15px;" placeholder="描述您在工作中的痛點..."></textarea>
+                <button type="button" class="ai-btn" id="aiOptimizeBtn" onclick="optimizeQuestion()">
+                    <span>✨ 敏捷問題優化器</span>
+                    <div class="loading-spinner" id="aiLoading"></div>
+                </button>
+            </div>
+            <button type="submit" class="btn-submit" id="submitBtn">用歌聲(敏捷)實現夢想！</button>
+        </form>
+    </div>
+
+    <!-- 儀表板分頁 -->
+    <div id="dashboard" class="tab-content">
+        <div class="form-title" style="text-align: center; color: #7400b8; font-weight: bold; margin-bottom: 10px;">🐚 目前報名閃亮現況 🐚</div>
+        <div id="dashContent">
+            <div class="loading-shimmer">正在從海洋深處讀取資料...</div>
+        </div>
+        
+        <div class="info-card" style="margin-top: 20px; border-style: solid; border-color: var(--ai-sparkle);">
+            <button class="ai-btn" style="width:100%; justify-content:center;" onclick="generateAIInsight()">
+                <span>✨ 生成 AI 報名趨勢分析</span>
+                <div class="loading-spinner" id="insightLoading"></div>
+            </button>
+            <div id="aiInsightBox" class="ai-insight-box"></div>
+        </div>
+
+        <button class="btn-submit" style="margin-top: 20px; background: var(--mermaid-blue); color: #7400b8;" onclick="fetchDashboardData()">刷新珍珠數據</button>
+    </div>
+
+    <footer>
+        <p>主辦單位：教學部 🐚 聯絡人：最美的那個 (分機 1234)</p>
+        <p style="font-size: 0.7rem; opacity: 0.7;">本報名資料僅供研討會聯繫與珍珠統計(餐點)使用。</p>
+    </footer>
+</div>
+
+<script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxiN-RmslFVGIQ4-dvWZzKjSAy1_W5LE-WY6FL3yXgZ6hratm-Aq1eLaPRYfHO1-tQMWA/exec';
+    const apiKey = ""; // 執行環境會自動提供
+
+    let currentDashboardData = null;
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+        if(tabId === 'dashboard') fetchDashboardData();
+    }
+
+    // --- Gemini API 整合 ---
+
+    async function callGemini(prompt, systemPrompt = "") {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] }
+        };
+
+        for (let i = 0; i < 5; i++) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                return result.candidates?.[0]?.content?.parts?.[0]?.text;
+            } catch (e) {
+                await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+            }
+        }
+        throw new Error("AI 服務暫時無法連線");
+    }
+
+    // 功能 1: 敏捷問題優化器
+    async function optimizeQuestion() {
+        const qElem = document.getElementById('userQuestion');
+        const loader = document.getElementById('aiLoading');
+        if (!qElem.value.trim()) {
+            alert("請先輸入一些工作上的困難或提問喔！");
+            return;
+        }
+
+        loader.style.display = 'block';
+        try {
+            const systemPrompt = "你是一位敏捷教練。請將使用者的行政痛點轉化為專業的敏捷 User Story 格式：『身為 [角色]，我想要 [做某事]，以便於 [達成價值]』，並提供一個簡短的建議。請維持親切專業的口吻。";
+            const optimized = await callGemini(`使用者說：${qElem.value}`, systemPrompt);
+            qElem.value = optimized;
+        } catch (err) {
+            alert(err.message);
+        } finally {
+            loader.style.display = 'none';
+        }
+    }
+
+    // 功能 2: 生成 AI 趨勢分析
+    async function generateAIInsight() {
+        if (!currentDashboardData) return alert("請先刷新珍珠數據！");
+        const insightBox = document.getElementById('aiInsightBox');
+        const loader = document.getElementById('insightLoading');
+
+        insightBox.style.display = 'none';
+        loader.style.display = 'block';
+
+        try {
+            const statsStr = JSON.stringify(currentDashboardData);
+            const prompt = `目前的報名數據如下：${statsStr}。請分析各職稱參與狀況與點心準備建議，並提供三個能增加此研討會吸引力的敏捷標語。請以「教學部行政智慧助理」的身份回覆。`;
+            const insight = await callGemini(prompt, "你是一個專業的數據分析師與敏捷推廣者。");
+            
+            insightBox.innerText = insight;
+            insightBox.style.display = 'block';
+        } catch (err) {
+            alert(err.message);
+        } finally {
+            loader.style.display = 'none';
+        }
+    }
+
+    // --- 原有邏輯 (稍作優化) ---
+
+    document.getElementById('mermaidForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        btn.innerText = '珍珠音調傳送中... ♪';
+        btn.disabled = true;
+
+        const formData = {
+            name: document.getElementById('userName').value,
+            email: document.getElementById('userEmail').value,
+            title: document.getElementById('userTitle').value,
+            snack: document.querySelector('input[name="food"]:checked').value,
+            question: document.getElementById('userQuestion').value
+        };
+
+        fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(formData) })
+        .then(() => {
+            alert('報名成功！波路波路碧路！');
+            document.getElementById('mermaidForm').reset();
+            btn.innerText = '用歌聲(敏捷)實現夢想！';
+            btn.disabled = false;
+            switchTab('dashboard');
+        });
+    });
+
+    async function fetchDashboardData() {
+        const dashContent = document.getElementById('dashContent');
+        dashContent.innerHTML = '<div class="loading-shimmer">正在從海洋深處讀取資料...</div>';
+
+        try {
+            const response = await fetch(SCRIPT_URL + '?action=getStats');
+            const data = await response.json();
+            currentDashboardData = data;
+            renderDashboard(data);
+        } catch (err) {
+            // 測試用 Mock
+            currentDashboardData = { total: 15, snacks: 12, titles: { "醫師": 2, "護理師": 8, "行政人員": 5 } };
+            renderDashboard(currentDashboardData);
+        }
+    }
+
+    function renderDashboard(data) {
+        const dashContent = document.getElementById('dashContent');
+        const titleEntries = Object.entries(data.titles || {});
+        let titleListHTML = titleEntries.map(([k, v]) => `<li><b>${k}</b>: ${v} 人</li>`).join('') || "<li>尚未有數據</li>";
+
+        dashContent.innerHTML = `
+            <div class="dashboard-grid">
+                <div class="stat-card"><div class="stat-label">總報名人數</div><div class="stat-value">${data.total}</div></div>
+                <div class="stat-card"><div class="stat-label">需點心人數</div><div class="stat-value">${data.snacks}</div></div>
+            </div>
+            <div class="info-card" style="margin-top:20px;">
+                <b style="color:#7400b8">🐚 職稱分佈珍珠：</b>
+                <ul style="margin-top: 10px; color: #5a189a;">${titleListHTML}</ul>
+            </div>
+        `;
+    }
+</script>
+
+</body>
+</html>
